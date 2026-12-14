@@ -1,6 +1,6 @@
 # Habit Levelling: notes for Claude
 
-Local-first habit tracker for Windows and Android: Tauri 2 + Rust + SQLite (SQLx) + React/TypeScript. The user-facing details are in README.md; this file is the working guide.
+Local-first habit tracker for Windows, macOS and Android: Tauri 2 + Rust + SQLite (SQLx) + React/TypeScript. The user-facing details are in README.md; this file is the working guide.
 
 ## Layout
 
@@ -60,7 +60,10 @@ Android: `npm run tauri android build -- --apk --target aarch64 --target armv7 -
 
 ## Releases
 
-Bump the version in the root `Cargo.toml`, `src-tauri/tauri.conf.json` and `package.json`, then push a `v*` tag. The Release workflow builds the exe and APK into a draft GitHub release; write the notes, then publish. CI runs the tests on every push.
+Bump the version in the root `Cargo.toml`, `src-tauri/tauri.conf.json` and `package.json` (then `npm install --package-lock-only` and any cargo command to sync the lockfiles), then push a `v*` tag. The Release workflow builds the exe, the Mac `.dmg` and the APK into a draft GitHub release; write the notes, then publish. CI runs the tests on every push.
+
+- **No Android signing secrets are set on GitHub**, so CI's APK is unsigned (uninstallable). Build the signed APK locally (see the Android notes above), check its certificate SHA-256 matches the previous release's APK (`apksigner verify --print-certs`), upload it as `habit-levelling.apk` and delete the unsigned asset before publishing.
+- **macOS can't be built or run on this PC.** It's only built by the Release workflow on `macos-latest`. Mac-only config is `src-tauri/tauri.macos.conf.json` (app name, ad-hoc signing). Run the job by hand with `gh workflow run Release --ref master` (test artifact) or `-f attach_to=vX.Y.Z` (adds the `.dmg` to that release).
 
 ## Working style
 

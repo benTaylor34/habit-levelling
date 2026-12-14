@@ -2,7 +2,7 @@
 
 **Turn your daily habits into an RPG character sheet.** Log what you do each day, keep your streaks alive, and level up seven RPG-style stats, but let them slide and they start to fade.
 
-Habit Levelling is a local-first app for **Windows and Android**, built with **Rust + Tauri**, **SQLite**, and a **React + TypeScript** interface. It runs entirely on your own device: no account, no server, no internet connection.
+Habit Levelling is a local-first app for **Windows, macOS and Android**, built with **Rust + Tauri**, **SQLite**, and a **React + TypeScript** interface. It runs entirely on your own device: no account, no server, no internet connection.
 
 ![The Today page: habits, stat radar and levels, and a year of activity (sample data)](docs/screenshots/today.png)
 
@@ -103,6 +103,10 @@ Grab the latest version from the [Releases](../../releases) page.
 
 > **"Windows protected your PC"?** The app isn't code-signed yet, so Windows warns about it the first time. Choose **More info → Run anyway**.
 
+**macOS** (macOS 11 Big Sur or newer, Apple silicon or Intel): download `habit-levelling-mac.dmg`, open it and drag **Habit Levelling** into **Applications**.
+
+> **"Habit Levelling" can't be opened / Apple can't check it?** The app isn't notarised by Apple yet. Open it once, click **Done** (or **OK**), then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Habit Levelling, and confirm. After that it opens normally.
+
 **Android** (Android 7.0 or newer): download `habit-levelling.apk` on your phone and open it. Android asks you to allow installing apps from your browser or file manager the first time; allow it, then tap **Install**. Updates install over the top and keep your data.
 
 ## Your data
@@ -110,6 +114,7 @@ Grab the latest version from the [Releases](../../releases) page.
 Everything is saved in a single SQLite file on your own device:
 
 - Windows: `%APPDATA%\com.habitlevelling.app\habits.db`
+- macOS: `~/Library/Application Support/com.habitlevelling.app/habits.db`
 - Android: inside the app's private storage (removed if you uninstall the app, so export a backup first)
 
 Nothing is sent anywhere, and your data isn't synced between devices.
@@ -199,7 +204,7 @@ git tag v0.4.0
 git push origin v0.4.0
 ```
 
-The **Release** workflow creates a **draft** GitHub release and attaches the Windows exe and the Android APK. Review it, write the notes and publish. The **CI** workflow runs the tests and type-check on every push and pull request.
+The **Release** workflow creates a **draft** GitHub release and attaches the Windows exe, the macOS disk image and the Android APK. Review it, write the notes and publish. The macOS job can also be run by hand (**Actions → Release → Run workflow**): leave *attach_to* empty for a test build you can download from the run, or give a release tag to add the Mac app to that release. Mac-only settings live in `src-tauri/tauri.macos.conf.json`; the app is ad-hoc signed but not notarised. The **CI** workflow runs the tests and type-check on every push and pull request.
 
 To sign the APK in CI, add three repository secrets (Settings → Secrets and variables → Actions): `ANDROID_KEYSTORE_BASE64` (the keystore file, base64-encoded), `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without them the APK is built unsigned.
 

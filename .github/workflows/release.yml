@@ -3,6 +3,14 @@
 #
 #   git tag v0.4.0 && git push origin v0.4.0
 #
+# The macOS job can also be run by hand (Actions > Release > Run workflow):
+# leave "attach_to" empty to just build it as a downloadable test artifact, or
+# give an existing release tag to add the Mac app to that release.
+#
+# The Mac app is ad-hoc signed, not notarised (that needs a paid Apple
+# Developer account), so people open it once via System Settings > Privacy &
+# Security > Open Anyway.
+#
 # Android signing uses these repository secrets (Settings > Secrets and
 # variables > Actions). Without them the APK is built unsigned.
 #   ANDROID_KEYSTORE_BASE64  the .jks keystore, base64-encoded
@@ -13,6 +21,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      attach_to:
+        description: "Existing release tag to add the Mac app to (empty: just build it)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -24,6 +38,9 @@ env:
 jobs:
   draft:
     name: Create draft release
+    # Only for tag pushes. When this is skipped (a manual run), so are the
+    # Windows and Android jobs that need it.
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -128,3 +145,53 @@ jobs:
       - name: Remove signing files
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks" src-tauri/gen/android/key.properties
+
+  macos:
+    name: macOS app
+    needs: draft
+    # After the draft on a tag push; on its own for a manual run.
+    if: ${{ !cancelled() && (needs.draft.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install Rust (stable) for Apple silicon and Intel
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Install npm packages
+        run: npm ci
+
+      # One universal app for both kinds of Mac. Settings that only apply to
+      # macOS (app name, ad-hoc signing) are in src-tauri/tauri.macos.conf.json.
+      - name: Build the app and disk image
+        run: npm run tauri build -- --target universal-apple-darwin --bundles dmg
+
+      - name: Check the app's signature
+        run: |
+          app=$(ls -d target/universal-apple-darwin/release/bundle/macos/*.app)
+          codesign --verify --deep --strict --verbose=2 "$app"
+          lipo -archs "$app/Contents/MacOS/"*
+
+      - name: Name the disk image
+        run: cp target/universal-apple-darwin/release/bundle/dmg/*.dmg habit-levelling-mac.dmg
+
+      - name: Attach to the release
+        if: github.ref_type == 'tag' || inputs.attach_to != ''
+        env:
+          RELEASE: ${{ inputs.attach_to || github.ref_name }}
+        run: gh release upload "$RELEASE" habit-levelling-mac.dmg --clobber
+
+      - name: Keep as a test download
+        if: github.ref_type != 'tag' && inputs.attach_to == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: habit-levelling-mac
+          path: habit-levelling-mac.dmg
