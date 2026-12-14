@@ -174,14 +174,20 @@ jobs:
       - name: Build the app and disk image
         run: npm run tauri build -- --target universal-apple-darwin --bundles dmg
 
-      - name: Check the app's signature
-        run: |
-          app=$(ls -d target/universal-apple-darwin/release/bundle/macos/*.app)
-          codesign --verify --deep --strict --verbose=2 "$app"
-          lipo -archs "$app/Contents/MacOS/"*
-
       - name: Name the disk image
         run: cp target/universal-apple-darwin/release/bundle/dmg/*.dmg habit-levelling-mac.dmg
+
+      # Check the app people actually get: the one inside the disk image.
+      - name: Check the app's signature and architectures
+        run: |
+          mnt=$(mktemp -d)
+          hdiutil attach habit-levelling-mac.dmg -readonly -nobrowse -mountpoint "$mnt"
+          app=$(ls -d "$mnt"/*.app)
+          codesign --verify --deep --strict --verbose=2 "$app"
+          archs=$(lipo -archs "$app/Contents/MacOS/"*)
+          echo "Architectures: $archs"
+          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]]
+          hdiutil detach "$mnt"
 
       - name: Attach to the release
         if: github.ref_type == 'tag' || inputs.attach_to != ''
