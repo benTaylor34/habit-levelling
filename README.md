@@ -67,7 +67,8 @@ Each day brings **3 quests, each for a different stat**: small, at-home challeng
 
 - **Targets scale with that stat's level** at the start of the day, and vary a little from day to day. For example, push-ups are about 5–11 at level 1, 21–49 at level 10, and up to around 150 at high levels. Every quest has a cap, so all three stay doable in one day. Sleep and water quests stay at healthy amounts at every level.
 - **Completing one gives its stat XP** worth 1–20% of what that stat needs for its next level: a bigger share at low levels and more for harder targets, so quests stay worthwhile as you level up. Quest XP counts as training, so it also holds off decay.
-- **The same 3 quests stay for the whole day**, and a new set arrives tomorrow. Find them on the **Quests** tab: tick one to complete it, and tick again to undo.
+- **Bonus quests.** Finish every quest one day and the next day brings a **bonus quest** on top of the usual 3. Keep finishing every quest, bonus ones included, and you get a second bonus quest, for up to **5 quests a day**. Leave any quest undone and the next day is back to 3.
+- **The same quests stay for the whole day**, and a new set arrives tomorrow. Find them on the **Quests** tab: tick one to complete it, and tick again to undo.
 
 ### Habit levels
 

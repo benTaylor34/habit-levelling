@@ -1111,3 +1111,14 @@ input:focus, textarea:focus {
 .quest-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .quest-text { font-size: 0.9rem; font-weight: 550; line-height: 1.35; }
 .quest-meta { display: flex; align-items: center; gap: 8px; }
+/* Bonus quests: a gold outline tag in the XP colour, always with the word. */
+.bonus-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 7px;
+  border-radius: 6px;
+  color: var(--gold);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+}

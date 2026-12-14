@@ -199,7 +199,12 @@ export interface DailyQuest {
   amount: number;
   xp: number;
   completed: boolean;
+  /** Earned by finishing every quest the day before. */
+  bonus: boolean;
 }
+
+/** Most quests a day can offer: 3 plus up to 2 bonus quests (habit_core::quests). */
+export const MAX_DAILY_QUESTS = 5;
 
 export interface StatInfo {
   key: StatKey;

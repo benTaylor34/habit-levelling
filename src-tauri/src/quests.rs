@@ -22,11 +22,26 @@ async fn levels_on(pool: &SqlitePool, day: NaiveDate) -> AppResult<BTreeMap<Stat
         .collect())
 }
 
-/// Today's three quests, marked completed where done. Targets use yesterday's
-/// levels, so they don't change when a stat levels up during the day.
+/// How many quests were completed on each day before `day`.
+async fn completed_before(pool: &SqlitePool, day: NaiveDate) -> AppResult<BTreeMap<NaiveDate, usize>> {
+    let rows: Vec<(String, i64)> =
+        sqlx::query_as("SELECT date, COUNT(*) FROM quest_completions WHERE date < ? GROUP BY date")
+            .bind(day.format(DATE_FORMAT).to_string())
+            .fetch_all(pool)
+            .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(date, n)| Some((NaiveDate::parse_from_str(&date, DATE_FORMAT).ok()?, n as usize)))
+        .collect())
+}
+
+/// Today's quests (three, plus any bonus quests earned by finishing every
+/// quest on the days before), marked completed where done. Targets use
+/// yesterday's levels, so they don't change when a stat levels up during the day.
 pub async fn today(pool: &SqlitePool, today: NaiveDate) -> AppResult<Vec<DailyQuest>> {
     let start_of_day = today.pred_opt().unwrap_or(today);
-    let mut offer = quests::daily_quests(today, &levels_on(pool, start_of_day).await?);
+    let count = quests::quests_offered(today, &completed_before(pool, today).await?);
+    let mut offer = quests::daily_quests(today, &levels_on(pool, start_of_day).await?, count);
     let done: Vec<(String,)> = sqlx::query_as("SELECT quest_id FROM quest_completions WHERE date = ?")
         .bind(today.format(DATE_FORMAT).to_string())
         .fetch_all(pool)
@@ -102,6 +117,35 @@ mod tests {
         let undone = undo(&pool, day, &q.id).await.unwrap();
         assert!(!undone.iter().any(|x| x.completed));
         assert_eq!(xp_of(&stat_progress(&pool, day).await.unwrap(), q.stat), 0);
+    }
+
+    /// Complete every quest offered on `day`; returns how many there were.
+    async fn finish_all(pool: &SqlitePool, day: NaiveDate) -> usize {
+        let offer = today(pool, day).await.unwrap();
+        for q in &offer {
+            complete(pool, day, &q.id).await.unwrap();
+        }
+        offer.len()
+    }
+
+    #[tokio::test]
+    async fn finishing_every_quest_earns_bonus_quests_the_next_days() {
+        let pool = db::test_pool().await;
+        assert_eq!(finish_all(&pool, d("2026-11-15")).await, 3);
+        assert_eq!(finish_all(&pool, d("2026-11-16")).await, 4);
+        let day = d("2026-11-17");
+        let offer = today(&pool, day).await.unwrap();
+        assert_eq!(offer.len(), 5);
+        assert_eq!(offer.iter().filter(|q| q.bonus).count(), 2);
+        // A bonus quest can be completed like any other.
+        let bonus = offer.iter().find(|q| q.bonus).unwrap();
+        assert!(complete(&pool, day, &bonus.id).await.unwrap().iter().any(|q| q.bonus && q.completed));
+        // Four of five done: the next day is back to three.
+        let tomorrow = d("2026-11-18");
+        for q in offer.iter().filter(|q| q.id != bonus.id).take(3) {
+            complete(&pool, day, &q.id).await.unwrap();
+        }
+        assert_eq!(today(&pool, tomorrow).await.unwrap().len(), 3);
     }
 
     #[tokio::test]

@@ -1,6 +1,10 @@
 //! Daily quests: three small, at-home challenges a day, each for a different
 //! stat, scaled to the player's level.
 //!
+//! - Finishing every quest one day earns a bonus quest the next day, up to
+//!   two (five quests in all). Missing any of a day's quests, bonus ones
+//!   included, drops the next day back to three. See [`quests_offered`].
+//!
 //! - The day's quests come from a deterministic shuffle seeded by the date, so
 //!   reopening the app shows the same three. Nothing about the offer is stored.
 //! - Targets scale with the stat's level at the *start* of the day (the caller
@@ -18,8 +22,33 @@ use serde::Serialize;
 
 use crate::stats::{self, Stat, MAX_LEVEL};
 
-/// Quests offered each day, each for a different stat.
-pub const QUESTS_PER_DAY: usize = 3;
+/// Quests offered every day, each for a different stat.
+pub const BASE_QUESTS_PER_DAY: usize = 3;
+/// The most quests a day can offer, with bonus quests (each for a different
+/// stat, so at most the number of trainable stats).
+pub const MAX_QUESTS_PER_DAY: usize = 5;
+const _: () = assert!(BASE_QUESTS_PER_DAY <= MAX_QUESTS_PER_DAY && MAX_QUESTS_PER_DAY <= Stat::TRAINABLE.len());
+
+/// How many quests `date` offers, given how many quests were completed on
+/// each earlier day (`completed[day]`; later days are ignored).
+///
+/// Three, plus one bonus quest for each day in a row before it on which every
+/// offered quest was completed, up to [`MAX_QUESTS_PER_DAY`]. Any day with a
+/// quest left undone (or no quests done) resets the next day to three.
+pub fn quests_offered(date: NaiveDate, completed: &BTreeMap<NaiveDate, usize>) -> usize {
+    let Some((&first, _)) = completed.range(..date).next() else {
+        return BASE_QUESTS_PER_DAY;
+    };
+    // Walk forward from the first day anything was completed.
+    let mut offered = BASE_QUESTS_PER_DAY;
+    let mut day = first;
+    while day < date {
+        let done = completed.get(&day).copied().unwrap_or(0);
+        offered = if done >= offered { (offered + 1).min(MAX_QUESTS_PER_DAY) } else { BASE_QUESTS_PER_DAY };
+        day = day.succ_opt().expect("date in range");
+    }
+    offered
+}
 
 /// One quest in the catalog. The target at a level is
 /// `base + per_level × (level − 1)`, capped at `cap`, then randomised by
@@ -108,6 +137,8 @@ pub struct DailyQuest {
     pub xp: u32,
     /// Filled in by the app from what's been completed today.
     pub completed: bool,
+    /// A bonus quest, earned by finishing every quest the day before.
+    pub bonus: bool,
 }
 
 /// Small deterministic PRNG (SplitMix64): same seed, same sequence.
@@ -177,9 +208,12 @@ fn text(t: &QuestTemplate, amount: u32) -> String {
     wording.replace("{n}", &amount.to_string())
 }
 
-/// Today's quests: three different stats, one quest each, scaled to each
-/// stat's level at the start of the day (missing stats count as level 1).
-pub fn daily_quests(date: NaiveDate, levels: &BTreeMap<Stat, u32>) -> Vec<DailyQuest> {
+/// The day's quests: `count` different stats (see [`quests_offered`]), one
+/// quest each, scaled to each stat's level at the start of the day (missing
+/// stats count as level 1). Quests after the first three are bonus quests.
+/// The shuffle depends only on the date, so the first three are the same
+/// whatever `count` is, and bonus quests are added after them.
+pub fn daily_quests(date: NaiveDate, levels: &BTreeMap<Stat, u32>, count: usize) -> Vec<DailyQuest> {
     let mut rng = Rng::new(day_seed(date));
     let mut stats = Stat::TRAINABLE.to_vec();
     // Fisher–Yates shuffle, then take the first few stats.
@@ -188,8 +222,9 @@ pub fn daily_quests(date: NaiveDate, levels: &BTreeMap<Stat, u32>) -> Vec<DailyQ
     }
     stats
         .into_iter()
-        .take(QUESTS_PER_DAY)
-        .map(|stat| {
+        .take(count.clamp(BASE_QUESTS_PER_DAY, MAX_QUESTS_PER_DAY))
+        .enumerate()
+        .map(|(i, stat)| {
             let options: Vec<&QuestTemplate> = CATALOG.iter().filter(|t| t.stat == stat).collect();
             let t = options[rng.below(options.len())];
             let level = levels.get(&stat).copied().unwrap_or(1);
@@ -201,6 +236,7 @@ pub fn daily_quests(date: NaiveDate, levels: &BTreeMap<Stat, u32>) -> Vec<DailyQ
                 amount,
                 xp: quest_xp(t, level, amount),
                 completed: false,
+                bonus: i >= BASE_QUESTS_PER_DAY,
             }
         })
         .collect()
@@ -236,25 +272,76 @@ mod tests {
     }
 
     #[test]
-    fn three_quests_for_three_different_stats() {
+    fn each_quest_is_for_a_different_stat_with_or_without_bonuses() {
         for day in 1..=60 {
             let date = d("2026-11-01") + chrono::Days::new(day);
-            let qs = daily_quests(date, &all_at(5));
-            assert_eq!(qs.len(), 3);
-            let stats: HashSet<_> = qs.iter().map(|q| q.stat).collect();
-            assert_eq!(stats.len(), 3, "{date}");
-            assert!(qs.iter().all(|q| q.xp >= 1 && !q.text.contains("{n}")));
+            for count in 3..=5 {
+                let qs = daily_quests(date, &all_at(5), count);
+                assert_eq!(qs.len(), count);
+                let stats: HashSet<_> = qs.iter().map(|q| q.stat).collect();
+                assert_eq!(stats.len(), count, "{date}");
+                assert!(qs.iter().all(|q| q.xp >= 1 && !q.text.contains("{n}")));
+                let bonus: Vec<bool> = qs.iter().map(|q| q.bonus).collect();
+                assert_eq!(bonus, (0..count).map(|i| i >= 3).collect::<Vec<_>>());
+            }
         }
+    }
+
+    #[test]
+    fn bonus_quests_are_added_after_the_usual_three() {
+        let date = d("2026-11-17");
+        let three = daily_quests(date, &all_at(5), 3);
+        let five = daily_quests(date, &all_at(5), 5);
+        assert_eq!(five[..3], three[..]);
+        // Out-of-range counts are clamped.
+        assert_eq!(daily_quests(date, &all_at(5), 0).len(), 3);
+        assert_eq!(daily_quests(date, &all_at(5), 9).len(), 5);
+    }
+
+    /// `done` lists (day of November 2026, quests completed that day).
+    fn offered_on(day: u32, done: &[(u32, usize)]) -> usize {
+        let nov = |n: u32| d("2026-11-01") + chrono::Days::new(u64::from(n) - 1);
+        let completed = done.iter().map(|&(n, c)| (nov(n), c)).collect();
+        quests_offered(nov(day), &completed)
+    }
+
+    #[test]
+    fn finishing_every_quest_earns_a_bonus_quest_up_to_two() {
+        assert_eq!(offered_on(10, &[]), 3);
+        assert_eq!(offered_on(10, &[(9, 3)]), 4);
+        assert_eq!(offered_on(10, &[(8, 3), (9, 4)]), 5);
+        // Capped at five, and five a day keeps it at five.
+        assert_eq!(offered_on(10, &[(7, 3), (8, 4), (9, 5)]), 5);
+        assert_eq!(offered_on(10, &[(6, 3), (7, 4), (8, 5), (9, 5)]), 5);
+    }
+
+    #[test]
+    fn missing_any_quest_drops_back_to_three() {
+        // Three done on a four-quest day: the bonus quest was missed.
+        assert_eq!(offered_on(10, &[(8, 3), (9, 3)]), 3);
+        // Some but not all of the usual three.
+        assert_eq!(offered_on(10, &[(9, 2)]), 3);
+        // A day with nothing done in between.
+        assert_eq!(offered_on(10, &[(7, 3), (8, 4)]), 3);
+        // After a reset, it builds up again.
+        assert_eq!(offered_on(10, &[(6, 3), (7, 2), (8, 3), (9, 4)]), 5);
+    }
+
+    #[test]
+    fn only_earlier_days_count() {
+        // Today's own completions (and later ones) don't change today's offer.
+        assert_eq!(offered_on(10, &[(9, 3), (10, 4)]), 4);
+        assert_eq!(offered_on(10, &[(10, 3), (11, 4)]), 3);
     }
 
     #[test]
     fn same_day_same_quests_but_days_differ() {
         let levels = all_at(10);
-        assert_eq!(daily_quests(d("2026-11-17"), &levels), daily_quests(d("2026-11-17"), &levels));
+        assert_eq!(daily_quests(d("2026-11-17"), &levels, 3), daily_quests(d("2026-11-17"), &levels, 3));
         let distinct: HashSet<Vec<String>> = (0..30)
             .map(|i| {
                 let date = d("2026-11-01") + chrono::Days::new(i);
-                daily_quests(date, &levels).into_iter().map(|q| q.id).collect()
+                daily_quests(date, &levels, 3).into_iter().map(|q| q.id).collect()
             })
             .collect();
         assert!(distinct.len() > 20, "only {} different sets in 30 days", distinct.len());
