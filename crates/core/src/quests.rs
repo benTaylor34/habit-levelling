@@ -65,7 +65,7 @@ pub const CATALOG: &[QuestTemplate] = &[
     q("dex-balance", Dexterity, "Balance on one foot for {n} second on each leg", "Balance on one foot for {n} seconds on each leg", (20.0, 3.0, 180.0), 0.4, 5),
     q("dex-stretch", Dexterity, "Stretch for {n} minute", "Stretch for {n} minutes", (2.0, 0.4, 40.0), 0.4, 1),
     q("dex-shadowbox", Dexterity, "Shadowbox for {n} minute", "Shadowbox for {n} minutes", (1.0, 0.3, 30.0), 0.4, 1),
-    q("dex-hands", Dexterity, "Spend {n} minute on a hands-on skill (drawing, an instrument, juggling, a craft)", "Spend {n} minutes on a hands-on skill (drawing, an instrument, juggling, a craft)", (10.0, 0.5, 60.0), 0.4, 5),
+    q("dex-hands", Dexterity, "Spend {n} minute on a hand-eye skill (juggling, card tricks, typing practice)", "Spend {n} minutes on a hand-eye skill (juggling, card tricks, typing practice)", (10.0, 0.5, 60.0), 0.4, 5),
     // Constitution
     q("con-wallsit", Constitution, "Hold a wall sit for {n} second in total", "Hold a wall sit for {n} seconds in total", (30.0, 6.0, 600.0), 0.4, 5),
     q("con-walk", Constitution, "Go for a {n}-minute walk", "Go for a {n}-minute walk", (15.0, 1.0, 90.0), 0.4, 5),
@@ -86,6 +86,11 @@ pub const CATALOG: &[QuestTemplate] = &[
     q("cha-compliment", Charisma, "Give {n} genuine compliment", "Give {n} genuine compliments", (1.0, 0.1, 10.0), 0.4, 1),
     q("cha-reach-out", Charisma, "Call or message {n} friend or family member you haven't spoken to lately", "Call or message {n} friends or family members you haven't spoken to lately", (1.0, 0.04, 5.0), 0.3, 1),
     q("cha-speak", Charisma, "Practise speaking aloud for {n} minute (read aloud or rehearse a speech)", "Practise speaking aloud for {n} minutes (read aloud or rehearse a speech)", (1.0, 0.3, 30.0), 0.4, 1),
+    // Creativity
+    q("cre-sketch", Creativity, "Sketch or doodle for {n} minute", "Sketch or doodle for {n} minutes", (5.0, 0.5, 60.0), 0.4, 5),
+    q("cre-write", Creativity, "Write {n} word of something creative (a story, poem or song lyrics)", "Write {n} words of something creative (a story, poem or song lyrics)", (50.0, 10.0, 1000.0), 0.4, 25),
+    q("cre-ideas", Creativity, "Write down {n} new idea for something you could make", "Write down {n} new ideas for things you could make", (3.0, 0.1, 15.0), 0.4, 1),
+    q("cre-make", Creativity, "Spend {n} minute making something (music, a craft, a recipe of your own)", "Spend {n} minutes making something (music, a craft, a recipe of your own)", (10.0, 1.0, 90.0), 0.4, 5),
 ];
 
 /// A quest offered today.

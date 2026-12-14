@@ -6,8 +6,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::models::StatProgress;
 
-/// The six trainable stats, plus the secret Luck stat which no habit can
-/// train directly (see `luck.rs`).
+/// The seven trainable stats, plus the secret Luck stat which no habit can
+/// train directly (see `luck.rs`). New stats go before Luck: the order is
+/// the display order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "sqlx", derive(sqlx::Type))]
 #[serde(rename_all = "lowercase")]
@@ -19,18 +20,20 @@ pub enum Stat {
     Intelligence,
     Wisdom,
     Charisma,
+    Creativity,
     Luck,
 }
 
 impl Stat {
-    /// Stats a habit can be assigned, in the classic D&D order.
-    pub const TRAINABLE: [Stat; 6] = [
+    /// Stats a habit can be assigned: the classic D&D six, then Creativity.
+    pub const TRAINABLE: [Stat; 7] = [
         Stat::Strength,
         Stat::Dexterity,
         Stat::Constitution,
         Stat::Intelligence,
         Stat::Wisdom,
         Stat::Charisma,
+        Stat::Creativity,
     ];
 }
 

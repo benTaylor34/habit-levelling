@@ -23,7 +23,7 @@ function scaleMax(levels: number[]) {
   return Math.max(5, Math.ceil(Math.max(...levels) / 5) * 5);
 }
 
-/** Hexagonal radar of the six stat levels. Luck is secret, so it isn't plotted. */
+/** Radar of the trainable stat levels, one axis each. Luck is secret, so it isn't plotted. */
 export function RadarChart({ stats }: { stats: StatProgress[] }) {
   const [hover, setHover] = useState<number | null>(null);
 
@@ -42,7 +42,7 @@ export function RadarChart({ stats }: { stats: StatProgress[] }) {
   return (
     <div className="radar" onMouseLeave={() => setHover(null)}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Stat levels: ${summary}`}>
-        {/* Recessive grid: concentric hexagons plus spokes. */}
+        {/* Recessive grid: concentric polygons plus spokes. */}
         {Array.from({ length: RINGS }, (_, k) => (
           <polygon
             key={k}

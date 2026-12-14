@@ -611,13 +611,18 @@ input:focus, textarea:focus {
 /* ───────────────────────── Stats ───────────────────────── */
 /* Each stat has its own colour, used by badges, bars, tags, pickers and charts.
    Hues come from the dataviz reference palette (dark steps), ordered so the six
-   pass the categorical checks (lightness, CVD, contrast) on --surface. */
+   pass the categorical checks (lightness, CVD, contrast) on --surface.
+   Creativity's light violet is set apart from Intelligence's blue by lightness,
+   not hue (violet and blue merge for red-green colour blindness): OKLab ΔE ≥ 11
+   from every other stat under protan/deutan/tritan simulation, 8.8:1 on --surface.
+   Stats are always labelled too, so identity never relies on colour alone. */
 .stat-strength     { --stat: #d55181; }
 .stat-dexterity    { --stat: #0ca30c; }
 .stat-constitution { --stat: #e66767; }
 .stat-intelligence { --stat: #3987e5; }
 .stat-wisdom       { --stat: #199e70; }
 .stat-charisma     { --stat: #c98500; }
+.stat-creativity   { --stat: #c4a3ff; }
 .stat-luck         { --stat: #f5c451; }
 
 .stat-row { display: flex; align-items: center; gap: 12px; }
@@ -664,7 +669,7 @@ input:focus, textarea:focus {
 }
 .eyebrow-secondary { color: var(--muted); }
 
-.stat-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.stat-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .stat-option {
   display: flex;
   align-items: center;

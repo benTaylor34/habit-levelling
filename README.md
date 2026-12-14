@@ -1,6 +1,6 @@
 # Habit Levelling
 
-**Turn your daily habits into an RPG character sheet.** Log what you do each day, keep your streaks alive, and level up six D&D-style stats, but let them slide and they start to fade.
+**Turn your daily habits into an RPG character sheet.** Log what you do each day, keep your streaks alive, and level up seven RPG-style stats, but let them slide and they start to fade.
 
 Habit Levelling is a local-first app for **Windows and Android**, built with **Rust + Tauri**, **SQLite**, and a **React + TypeScript** interface. It runs entirely on your own device: no account, no server, no internet connection.
 
@@ -10,13 +10,13 @@ Habit Levelling is a local-first app for **Windows and Android**, built with **R
 
 - **Daily habits.** Tick a habit off for today, log how long you spent and how hard it felt, and undo it if you mis-click.
 - **Quick time logging.** Build up the time with +5, +10 and +30 minute buttons, or tap the total to type an exact time. Did a second session later? Add its time to today's log.
-- **Six stats.** Each habit trains a primary stat (full XP) and optionally a secondary stat (half XP): Strength, Dexterity, Constitution, Intelligence, Wisdom and Charisma.
+- **Seven stats.** Each habit trains a primary stat (full XP) and optionally a secondary stat (half XP): the D&D six (Strength, Dexterity, Constitution, Intelligence, Wisdom and Charisma) plus Creativity, for making things such as drawing, pottery, music and writing.
 - **Smart stat suggestions.** Type a habit like "Study maths" or "Weightlifting" and the app suggests stats for it (Intelligence + Wisdom, Strength + Constitution).
 - **Levelling that gets harder.** Your first completion levels a stat up straight away, each level after costs a little more, and level 100 takes about a year of serious daily work.
 - **Streaks everywhere.** Each habit and each stat has a current and longest streak, and longer streaks earn more XP.
-- **Use it or lose it.** Stats you stop training slowly lose XP, then levels. Habits you haven't done for a week get a warning.
+- **Use it or lose it.** Stats you stop training, and habits you stop doing, slowly lose XP, then levels.
 - **A secret stat.** Luck can't be trained. It may appear when a streak hits a milestone…
-- **Character overview.** A radar chart of your six stats, with an XP bar and streak for each one.
+- **Character overview.** A radar chart of your seven stats, with an XP bar and streak for each one.
 - **Activity heatmap.** A GitHub-style year of activity at a glance.
 - **Analysis.** Stat levels or total XP over time for the last 30 days, 90 days, year or all time, plus a table of what changed.
 - **Habit history.** A monthly calendar, recent activity and lifetime totals for every habit.

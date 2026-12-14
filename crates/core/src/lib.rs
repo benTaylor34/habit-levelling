@@ -5,7 +5,7 @@
 //! lets every front end (desktop, Android, a future web or server version)
 //! share exactly the same behaviour.
 //!
-//! - [`stats`]: the six stats (plus Luck), XP per completion and levels.
+//! - [`stats`]: the seven stats (plus Luck), XP per completion and levels.
 //! - [`habit_levels`]: each habit's own level, from time spent only.
 //! - [`streaks`]: current, longest and per-day streaks.
 //! - [`decay`]: idle stats losing XP, then levels.

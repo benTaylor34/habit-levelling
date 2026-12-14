@@ -11,7 +11,7 @@ interface Props {
   disabled?: boolean;
 }
 
-/** Row of the six stats as toggle buttons, with the chosen stat's description. */
+/** Grid of the trainable stats as toggle buttons, with the chosen stat's description. */
 export function StatPicker({ label, hint, value, onChange, exclude, disabled }: Props) {
   return (
     <div className={`field ${disabled ? "is-disabled" : ""}`}>

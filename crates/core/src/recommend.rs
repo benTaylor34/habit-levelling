@@ -46,12 +46,7 @@ const KEYWORDS: &[(&str, Stat, Option<Stat>)] = &[
     ("yoga", Dexterity, Some(Wisdom)),
     ("stretch", Dexterity, Some(Constitution)),
     ("pilates", Dexterity, Some(Constitution)),
-    ("dance", Dexterity, Some(Charisma)),
-    ("guitar", Dexterity, Some(Charisma)),
-    ("piano", Dexterity, Some(Charisma)),
-    ("drum", Dexterity, Some(Charisma)),
-    ("violin", Dexterity, Some(Charisma)),
-    ("instrument", Dexterity, Some(Charisma)),
+    ("dance", Dexterity, Some(Creativity)),
     ("juggl", Dexterity, Some(Wisdom)),
     ("skate", Dexterity, Some(Constitution)),
     ("surf", Dexterity, Some(Constitution)),
@@ -67,10 +62,6 @@ const KEYWORDS: &[(&str, Stat, Option<Stat>)] = &[
     ("badminton", Dexterity, Some(Constitution)),
     ("sport", Dexterity, Some(Constitution)),
     ("typing", Dexterity, Some(Intelligence)),
-    ("knit", Dexterity, Some(Wisdom)),
-    ("sew", Dexterity, Some(Charisma)),
-    ("craft", Dexterity, Some(Intelligence)),
-    ("woodwork", Dexterity, Some(Strength)),
     // Constitution
     ("swim", Constitution, Some(Dexterity)),
     ("cycl", Constitution, Some(Dexterity)),
@@ -139,10 +130,6 @@ const KEYWORDS: &[(&str, Stat, Option<Stat>)] = &[
     ("german", Intelligence, Some(Charisma)),
     ("japanese", Intelligence, Some(Charisma)),
     ("mandarin", Intelligence, Some(Charisma)),
-    ("write", Intelligence, Some(Charisma)),
-    ("writing", Intelligence, Some(Charisma)),
-    ("blog", Intelligence, Some(Charisma)),
-    ("essay", Intelligence, Some(Charisma)),
     // Wisdom
     ("meditat", Wisdom, Some(Constitution)),
     ("mindful", Wisdom, Some(Constitution)),
@@ -192,24 +179,64 @@ const KEYWORDS: &[(&str, Stat, Option<Stat>)] = &[
     ("volunteer", Charisma, Some(Wisdom)),
     ("meet", Charisma, Some(Wisdom)),
     ("date", Charisma, Some(Wisdom)),
-    ("sing", Charisma, Some(Dexterity)),
-    ("acting", Charisma, Some(Dexterity)),
-    ("theat", Charisma, Some(Dexterity)),
-    ("improv", Charisma, Some(Wisdom)),
-    ("perform", Charisma, Some(Dexterity)),
-    ("draw", Charisma, Some(Dexterity)),
-    ("sketch", Charisma, Some(Dexterity)),
-    ("paint", Charisma, Some(Dexterity)),
-    ("photo", Charisma, Some(Dexterity)),
-    ("music", Charisma, Some(Dexterity)),
-    ("creative", Charisma, Some(Intelligence)),
-    ("content", Charisma, Some(Intelligence)),
-    ("stream", Charisma, Some(Intelligence)),
-    ("video", Charisma, Some(Intelligence)),
+    ("acting", Charisma, Some(Creativity)),
+    ("theat", Charisma, Some(Creativity)),
+    ("improv", Charisma, Some(Creativity)),
+    ("perform", Charisma, Some(Creativity)),
+    ("content", Charisma, Some(Creativity)),
+    ("stream", Charisma, Some(Creativity)),
     ("groom", Charisma, Some(Constitution)),
     ("skincare", Charisma, Some(Constitution)),
     ("style", Charisma, Some(Wisdom)),
     ("confiden", Charisma, Some(Wisdom)),
+    // Creativity: making things. Art and craft lean on Dexterity, music on
+    // Dexterity (playing) or Charisma (singing), writing on Intelligence.
+    ("draw", Creativity, Some(Dexterity)),
+    ("sketch", Creativity, Some(Dexterity)),
+    ("doodl", Creativity, Some(Dexterity)),
+    ("paint", Creativity, Some(Dexterity)),
+    ("watercolo", Creativity, Some(Dexterity)), // outweighs "water" inside it
+    ("illustrat", Creativity, Some(Dexterity)),
+    ("artwork", Creativity, Some(Dexterity)),
+    ("calligraph", Creativity, Some(Dexterity)),
+    ("pottery", Creativity, Some(Dexterity)),
+    ("ceramic", Creativity, Some(Dexterity)),
+    ("clay", Creativity, Some(Dexterity)),
+    ("sculpt", Creativity, Some(Dexterity)),
+    ("knit", Creativity, Some(Dexterity)),
+    ("crochet", Creativity, Some(Dexterity)),
+    ("embroider", Creativity, Some(Dexterity)),
+    ("sew", Creativity, Some(Dexterity)),
+    ("craft", Creativity, Some(Dexterity)),
+    ("woodwork", Creativity, Some(Dexterity)),
+    ("origami", Creativity, Some(Dexterity)),
+    ("photo", Creativity, Some(Dexterity)),
+    ("music", Creativity, Some(Dexterity)),
+    ("guitar", Creativity, Some(Dexterity)),
+    ("piano", Creativity, Some(Dexterity)),
+    ("drum", Creativity, Some(Dexterity)),
+    ("violin", Creativity, Some(Dexterity)),
+    ("instrument", Creativity, Some(Dexterity)),
+    // "compose"/"composing", not "compos", which would also match "compost".
+    ("compose", Creativity, Some(Intelligence)),
+    ("composing", Creativity, Some(Intelligence)),
+    ("song", Creativity, Some(Charisma)),
+    ("sing", Creativity, Some(Charisma)),
+    ("write", Creativity, Some(Intelligence)),
+    ("writing", Creativity, Some(Intelligence)),
+    ("poem", Creativity, Some(Intelligence)),
+    ("poetry", Creativity, Some(Intelligence)),
+    ("novel", Creativity, Some(Intelligence)),
+    // Not "story", which would match inside "history".
+    ("storytell", Creativity, Some(Intelligence)),
+    ("short stor", Creativity, Some(Intelligence)),
+    ("blog", Creativity, Some(Intelligence)),
+    ("essay", Creativity, Some(Intelligence)),
+    ("design", Creativity, Some(Intelligence)),
+    ("video", Creativity, Some(Intelligence)),
+    ("film", Creativity, Some(Intelligence)),
+    ("creative", Creativity, Some(Intelligence)),
+    ("creativity", Creativity, Some(Intelligence)),
 ];
 
 /// Points for a keyword match: [main stat, side stat], by where it matched.
@@ -302,9 +329,23 @@ mod tests {
         assert_eq!(rec("Read 20 pages", None), (Some(Intelligence), Some(Wisdom)));
         assert_eq!(rec("Call a friend", None), (Some(Charisma), Some(Wisdom)));
         assert_eq!(rec("Swim laps", None), (Some(Constitution), Some(Dexterity)));
-        assert_eq!(rec("Practice guitar", None), (Some(Dexterity), Some(Charisma)));
+        assert_eq!(rec("Practice guitar", None), (Some(Creativity), Some(Dexterity)));
         assert_eq!(rec("Journal before bed", None).0, Some(Wisdom));
         assert_eq!(rec("100 push-ups", None), (Some(Strength), Some(Constitution)));
+    }
+
+    #[test]
+    fn creative_habits() {
+        assert_eq!(rec("Draw for 20 minutes", None), (Some(Creativity), Some(Dexterity)));
+        assert_eq!(rec("Pottery class", None), (Some(Creativity), Some(Dexterity)));
+        assert_eq!(rec("Make music", None), (Some(Creativity), Some(Dexterity)));
+        assert_eq!(rec("Write 500 words", None), (Some(Creativity), Some(Intelligence)));
+        assert_eq!(rec("Singing lessons", None), (Some(Creativity), Some(Charisma)));
+        assert_eq!(rec("Watercolour painting", None).0, Some(Creativity));
+        assert_eq!(rec("Improv class", None), (Some(Charisma), Some(Creativity)));
+        // Look-alikes that aren't creative.
+        assert_eq!(rec("Read history", None).0, Some(Intelligence));
+        assert_ne!(rec("Turn the compost", None).0, Some(Creativity));
     }
 
     #[test]

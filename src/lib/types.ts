@@ -3,7 +3,7 @@
 /** A local calendar date, "YYYY-MM-DD". */
 export type IsoDate = string;
 
-/** The six trainable stats, plus the secret Luck stat. */
+/** The seven trainable stats, plus the secret Luck stat. */
 export type StatKey =
   | "strength"
   | "dexterity"
@@ -11,6 +11,7 @@ export type StatKey =
   | "intelligence"
   | "wisdom"
   | "charisma"
+  | "creativity"
   | "luck";
 
 export interface Habit {
@@ -219,7 +220,7 @@ export const STATS: StatInfo[] = [
     key: "dexterity",
     name: "Dexterity",
     abbr: "DEX",
-    description: "Agility, reflexes and balance. Quick feet and steady hands. Trained by running, sports, dance, instruments and crafts.",
+    description: "Agility, reflexes and balance. Quick feet and steady hands. Trained by running, sports, dance, martial arts and yoga.",
   },
   {
     key: "constitution",
@@ -243,7 +244,13 @@ export const STATS: StatInfo[] = [
     key: "charisma",
     name: "Charisma",
     abbr: "CHA",
-    description: "Confidence and force of personality. Trained by socialising, public speaking, performing and creative expression.",
+    description: "Confidence and force of personality. Trained by socialising, public speaking and performing.",
+  },
+  {
+    key: "creativity",
+    name: "Creativity",
+    abbr: "CRE",
+    description: "Imagination and the urge to make things. Trained by drawing, painting, pottery, crafts, music and writing.",
   },
 ];
 

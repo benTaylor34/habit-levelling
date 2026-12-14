@@ -314,7 +314,7 @@ pub async fn details(pool: &SqlitePool, id: i64, today: NaiveDate) -> AppResult<
     })
 }
 
-/// Level, XP, streaks and decay for all six stats, plus Luck once it has any
+/// Level, XP, streaks and decay for all seven stats, plus Luck once it has any
 /// XP (see `stat_gains` for how XP is shared out and `decay.rs` for how idle
 /// stats fade). A stat's streak counts days on which *any* habit training
 /// it was done.
@@ -598,8 +598,9 @@ mod tests {
                 (Intelligence, 207),
                 (Wisdom, 103),
                 (Charisma, 0),
+                (Creativity, 0),
             ],
-            "all six stats are always listed; Luck stays hidden"
+            "all seven stats are always listed; Luck stays hidden"
         );
         // 207 XP: level 4 needs 150, level 5 needs 150 + 130 = 280.
         let int = stat(&all, Intelligence);

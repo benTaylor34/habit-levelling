@@ -128,7 +128,7 @@ mod tests {
         assert_eq!(series(&h, Intelligence).xp, vec![40, 40, 90, 90]);
         assert_eq!(series(&h, Wisdom).xp, vec![20, 20, 20, 20]);
         assert_eq!(series(&h, Strength).xp, vec![0, 0, 0, 0]);
-        assert_eq!(h.series.len(), 6, "every trainable stat, never Luck");
+        assert_eq!(h.series.len(), Stat::TRAINABLE.len(), "every trainable stat, never Luck");
     }
 
     #[test]
